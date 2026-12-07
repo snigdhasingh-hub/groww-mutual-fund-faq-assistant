@@ -74,6 +74,16 @@ It does not support:
 
 Prototype developed. Functional testing completed on five sample questions.
 
+## 11. Official Source Documents
+
+The following publicly available documents from HDFC Mutual Fund were used as reference material:
+
+1. [HDFC MF Factsheet – 31 October 2026](HDFC%20MF%20Factsheet%20-%2031st%20Oct%202026.pdf)
+2. [KIM – HDFC Mid Cap Fund – 25 November 2026](KIM_HDFC%20Mid%20Cap%20Fund%20dated%20November%2025%2C%202026.pdf)
+3. [KIM – HDFC ELSS Tax Saver Fund – 25 November 2026](KIM_HDFC%20ELSS%20-%20Tax%20Saver%20Fund%20dated%20November%2025%2C%202026.pdf)
+4. [KIM – HDFC Flexi Cap Fund – 25 November 2026](KIM_HDFC%20Flexi%20Cap%20Fund%20dated%20November%2025%2C%202026_0.pdf)
+5. [KIM – HDFC Large Cap Fund – 25 November 2026](KIM_HDFC%20Large%20Cap%20Fund%20dated%20November%2025%2C%202026.pdf)
+
 
 
 

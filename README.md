@@ -84,6 +84,12 @@ The following publicly available documents from HDFC Mutual Fund were used as re
 4. [KIM – HDFC Flexi Cap Fund – 25 November 2026](KIM_HDFC%20Flexi%20Cap%20Fund%20dated%20November%2025%2C%202026_0.pdf)
 5. [KIM – HDFC Large Cap Fund – 25 November 2026](KIM_HDFC%20Large%20Cap%20Fund%20dated%20November%2025%2C%202026.pdf)
 
+## ## 12. Live Prototype
 
+**Try the application here:**
+
+[Groww Mutual Fund FAQ Assistant](https://groww-fund-compass.lovable.app)
+
+**Prototype status:** Published and tested successfully.
 
 

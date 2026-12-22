@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Groww Review Pulse — NextLeap Milestone 5</title>
+<style>
+:root{--bg:#0b1220;--card:#121c2e;--ink:#e8eef7;--mut:#9db0c7;--acc:#35d0a5;--warn:#ffb454;--line:#24344d}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:19px;margin:0 0 10px}h3{font-size:15px;margin:14px 0 6px}
+.sub{color:var(--mut);line-height:1.5}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+button{background:var(--acc);color:#04241a;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.35;cursor:not-allowed}button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bar{height:10px;background:#1b2940;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.theme{display:grid;grid-template-columns:1fr 60px;gap:10px;align-items:center;margin:10px 0}
+small,.mut{color:var(--mut)}blockquote{margin:10px 0;padding:10px 14px;border-left:3px solid var(--acc);background:#0e1828;border-radius:0 10px 10px 0}
+pre{white-space:pre-wrap;background:#0a1424;border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.55;font-size:13.5px}
+.pill{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--mut);margin-right:6px}
+a{color:var(--acc)}label{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+.step{color:var(--acc);font-weight:800;letter-spacing:.04em;font-size:12px;text-transform:uppercase}
+</style></head><body><div class="wrap">
+<p class="step">NextLeap · Milestone 5 · RAGs &amp; Context Engineering</p>
+<h1>Groww Review Pulse</h1>
+<p class="sub">Turns raw public customer feedback into a structured internal update and a ready-to-use customer communication — then logs and drafts both through approval-gated MCP actions. <b>Scope note:</b> Milestone 4 was a Groww mutual-fund FAQ. Play Store reviews are app-level and cannot be reliably segmented to mutual funds only, so Milestone 5 explicitly widens scope to the <b>overall Groww investing app</b> (stocks, F&amp;O and mutual funds). A learning project, not affiliated with Groww.</p>
+<p><span class="pill">37 public reviews</span><span class="pill">6 Oct – 19 Dec 2026</span><span class="pill">Max 5 themes</span><span class="pill">Human approval before any action</span></p>
+
+<div class="card"><p class="step">Step 1 · Review Intelligence Layer</p><h2>Reviews in, signal out</h2>
+<p class="sub">Sample: public Google Play reviews (most-relevant ordering — skews critical, so this is signal, not prevalence). Upload your own CSV to rerun the workflow.</p>
+<input type="file" id="csv" accept=".csv"> <button class="ghost" id="dlcsv">Download reviews.csv</button>
+<div id="themes"></div>
+<h3>Real user quotes</h3><div id="quotes"></div>
+<h3>Fee confusion detected</h3>
+<div id="fee-evidence"></div>
+<details><summary class="mut">See review sample</summary><div id="table"></div></details></div>
+
+<div class="card"><p class="step">Steps 2–3 · Generate outputs</p><h2>Weekly pulse + fee explainer</h2>
+<button id="gen">Generate pulse + explainer</button>
+<div id="out" style="display:none">
+<h3>Weekly Product Pulse (internal, ≤250 words)</h3><pre id="pulse"></pre>
+<h3>Fee Explainer (customer, ≤6 bullets)</h3><pre id="fee"></pre>
+<button class="ghost" id="dlpulse">Download pulse (.md)</button> <button class="ghost" id="dlfee">Download explainer (.md)</button>
+</div></div>
+
+<div class="card"><p class="step">Step 4 · MCP actions (approval-gated)</p><h2>Approve before anything is logged or drafted</h2>
+<label><input type="checkbox" id="approve" disabled> <span>I have reviewed the pulse and explainer above and approve running the two MCP actions: append the entry to Notes/Doc and create an email draft (no auto-send).</span></label>
+<p><button id="run" disabled>Approve &amp; run MCP actions</button></p>
+<div id="mcp" style="display:none">
+<h3>✅ MCP action 1 — Appended to Notes/Doc</h3><pre id="notes"></pre>
+<button class="ghost" id="dlnotes">Download Notes/Doc entry (.json)</button>
+<h3>✅ MCP action 2 — Email draft created (not sent)</h3><pre id="email"></pre>
+<button class="ghost" id="dlemail">Download email draft (.txt)</button> <button class="ghost" id="openmail">Open draft in mail app</button> <button class="ghost" id="copynotes">Copy Notes/Doc entry</button>
+</div>
+<p class="mut">Honest limit: this static prototype has no server or account credentials, so the two MCP tool calls are simulated in-browser. The exports are real — download the Notes/Doc JSON to append it in Notion/Docs, or open the email draft in your mail app. In production these map to MCP tools for Google Docs/Notion append and Gmail draft creation, behind this same approval gate.</p></div>
+
+<p class="mut">Sources: <a href="https://play.google.com/store/apps/details/Stocks_Demat_Mutual_Fund_SIP_Groww?id=com.nextbillion.groww">Groww on Google Play</a> · <a href="https://groww.in/help/stocks/searchable/how-much-is-the-brokerage">Groww Help: brokerage</a> · <a href="https://groww.in/pricing">Groww Pricing</a> · Last checked: 22 Dec 2026</p>
+</div>
+<script>
+let REVIEWS=[["2026-12-19", "", "Sk Khairul Hossen", "Well optimised , great app for beginners as well as experienced one", "Ease for beginners vs advanced gaps", ""], ["2026-12-18", "", "Shanmugaraj Arumugasamy", "Stop Loss Trigger was set at 5% but it got triggered at 30%", "Trading reliability & execution", ""], ["2026-12-14", "1", "SKS SGB", "extremely disappointed with Groww's customer support... my shares are now missing from my portfolio", "Support resolution & trust", ""], ["2026-12-14", "4", "Rishav Das", "still take brokerage charge of rs.20 for every single orders we do... I don't like paying 70 to 80 everyday for intraday orders", "Charges & unexplained deductions", "brokerage per order"], ["2026-12-14", "5", "Akshat Madhani", "application was not able to open and asking me to reset pin... something went wrong", "Trading reliability & execution", ""], ["2026-12-13", "4", "Mohhamad Danish", "show on the screen what is the stock loss if you hit the stoploss", "Ease for beginners vs advanced gaps", ""], ["2026-12-12", "5", "Challa. Raghava Sarma", "simple, clean and user-friendly interface... easy, especially for beginners", "Ease for beginners vs advanced gaps", ""], ["2026-12-11", "", "Bhargav Chiru", "Extremely difficult to explain the actual issue, delayed responses (3-4 days)", "Support resolution & trust", ""], ["2026-12-10", "4", "Syam V", "Good app and easy to use... Active Devices section currently displays only the login date and time", "Ease for beginners vs advanced gaps", ""], ["2026-12-10", "", "Mahesh Naik C", "when I contact the brokerage help desk they have taken almost 3 months to make it correct", "Support resolution & trust", ""], ["2026-12-08", "1", "bhumireddy janardhanreddy", "complete lack of proper customer support... no proper response or resolution", "Support resolution & trust", ""], ["2026-12-06", "1", "Gautam Yadav", "all the features have been removed... appearance size is not fitting in my mobile", "Ease for beginners vs advanced gaps", ""], ["2026-12-01", "1", "Videesh", "during volatile days the risk team auto executes trades... auto-square off rules are absurd", "Trading reliability & execution", ""], ["2026-11-30", "3", "Sinu Chacko", "Bug blocking Minor Account registration... Complete onboarding blocker", "Money movement & account access", ""], ["2026-11-30", "3", "Amit Agarwal", "UI a bit confusing for F&O trades... my balance amount gets refunded every single day", "Money movement & account access", ""], ["2026-11-27", "1", "Krishna Ramachandran", "Disaster with USD transfer... yet to receive my money many days after my bank confirmed the transfer", "Money movement & account access", ""], ["2026-11-26", "4", "Anup Patil", "Stop Loss and Take Profit should be displayed in rupees instead of only showing points", "Ease for beginners vs advanced gaps", ""], ["2026-11-26", "2", "devaki nandan", "app is getting slow in execution... lag has not just happened for 1 days but few days together", "Trading reliability & execution", ""], ["2026-11-26", "1", "Sarthak Gupta", "modification of Target and Stop loss feature... they will not modify it but place a new order", "Trading reliability & execution", ""], ["2026-11-24", "1", "Megha Rajeev", "It has been 13 days since money was deducted from my bank account", "Money movement & account access", ""], ["2026-11-20", "4", "Irfanullah Khan", "great app with an excellent user experience. However, the F&O lot purchase limit is a major drawback", "Ease for beginners vs advanced gaps", ""], ["2026-11-19", "3", "Venkatramanan V S", "time taken to add money is 3 to 5 days is insane... Money gets deducted and not at all credited", "Money movement & account access", ""], ["2026-11-13", "3", "Devendra Chouhan", "can't keep different strike price for call and put", "Ease for beginners vs advanced gaps", ""], ["2026-11-11", "1", "manoj1769", "chart and prices especially strike prices take time longer than usual to refresh... app sticks", "Trading reliability & execution", ""], ["2026-11-09", "1", "Soubhik Molla", "wait for 4 days just to get approved to withdraw money... amount don't get credited in your wallet", "Money movement & account access", ""], ["2026-11-09", "3", "Saurabh", "UX is inconsistent... biggest issue is lack of a seamless bank integration", "Ease for beginners vs advanced gaps", ""], ["2026-11-08", "1", "Praveen Rathinavel", "a lot of bugs in this app... total value of my holdings is also displayed incorrectly", "Trading reliability & execution", ""], ["2026-10-23", "1", "Robin Perera", "Worst customer support experience... account activation issue is still unresolved", "Support resolution & trust", ""], ["2026-10-23", "1", "Rohit Mandage", "app frequently freezes or stops working during live market hours", "Trading reliability & execution", ""], ["2026-10-22", "3", "Deeps Deeps", "app freezing... prices do not update or reflect correctly", "Trading reliability & execution", ""], ["2026-10-22", "1", "Shriharsh Dambal", "customer support is extremely disappointing... Calls are not being answered", "Support resolution & trust", ""], ["2026-10-22", "4", "Gurpreet Chawla", "Great app and incredibly easy to use!", "Ease for beginners vs advanced gaps", ""], ["2026-10-14", "1", "Chriselle DSilva", "good, easy to use interface... customer service... are unhelpful, unprofessional", "Support resolution & trust", ""], ["2026-10-13", "1", "Amit Kanwar", "app makes investing simple, but redeeming your money is a huge problem", "Money movement & account access", ""], ["2026-10-13", "1", "Siddharth Rao", "Pathetic customer service. A simple task takes weeks... explain the same issue again and again", "Support resolution & trust", ""], ["2026-10-11", "1", "puja shaw", "deduct money from account without any reason... deducted 15K from my account... contract note has everything, but they themselves cannot explain", "Charges & unexplained deductions", "unexplained deduction"], ["2026-10-06", "1", "Ayan Saha", "can't show my investment properly... Complained multiple times... still no response", "Support resolution & trust", ""]];
+const $=id=>document.getElementById(id);
+let PULSE='',FEE='',FEE_ISSUE='',SOURCES=[];
+function parseCSV(text){
+  const rows=[];let row=[],cell='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i],n=text[i+1];
+    if(q){ if(c==='"'&&n==='"'){cell+='"';i++} else if(c==='"'){q=false} else cell+=c; }
+    else if(c==='"'){q=true}
+    else if(c===','){row.push(cell);cell=''}
+    else if(c==='\n'){row.push(cell);rows.push(row);row=[];cell=''}
+    else if(c!=='\r'){cell+=c}
+  }
+  if(cell!==''||row.length){row.push(cell);rows.push(row)}
+  const head=rows[0].map(h=>h.trim().toLowerCase());
+  const idx=k=>head.indexOf(k);
+  return rows.slice(1).filter(r=>r.length>3).map(r=>[
+    r[idx('date')]||'', r[idx('stars')]||'', r[idx('reviewer')]||'',
+    r[idx('review_excerpt')]||r[idx('review')]||'', r[idx('primary_theme')]||'', r[idx('fee_signal')]||'']);
+}
+function classify(r){
+  if(r[4])return r[4];
+  const t=(r[3]||'').toLowerCase();
+  if(/brokerage|charge|deduct|fee|exit load|expense/.test(t))return'Charges & unexplained deductions';
+  if(/support|ticket|response|resolution|call/.test(t))return'Support resolution & trust';
+  if(/freeze|lag|stop loss|stoploss|target|execution|chart|price/.test(t))return'Trading reliability & execution';
+  if(/withdraw|redeem|money|bank|transfer|credit|account|login|pin/.test(t))return'Money movement & account access';
+  return'Ease for beginners vs advanced gaps';
+}
+function themes(){const c={};REVIEWS.forEach(r=>{const k=classify(r);c[k]=(c[k]||0)+1});
+  return Object.entries(c).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5)}
+function feeCounts(){
+  const txt=r=>((r[3]||'')+' '+(r[5]||'')).toLowerCase();
+  return{
+    brokerage:REVIEWS.filter(r=>/brokerage per order|brokerage charge|rs\.? ?20|₹20/.test(txt(r))).length,
+    unexplained:REVIEWS.filter(r=>/unexplained deduction/.test(txt(r))).length,
+    mf:REVIEWS.filter(r=>/exit load|expense ratio|redemption charge|stamp duty/.test(txt(r))).length
+  };
+}
+function topQuotes(){
+  return themes().slice(0,3).map(([k])=>{
+    const rs=REVIEWS.filter(r=>classify(r)===k);
+    return rs.sort((a,b)=>(b[3]||'').length-(a[3]||'').length)[0];
+  }).filter(Boolean);
+}
+function render(){
+  const t=themes(),max=t[0]?t[0][1]:1;
+  $('themes').innerHTML='<h3>Top themes (max 5)</h3>'+t.map(([k,v],i)=>`<div class="theme"><div>${i<3?'⭐ ':''}${k}<div class="bar"><i style="width:${v/max*100}%"></i></div></div><b>${v}</b></div>`).join('');
+  $('quotes').innerHTML=topQuotes().map(r=>`<blockquote>“${r[3]}”<br><small>${r[2]} · ${r[0]}</small></blockquote>`).join('');
+  const f=feeCounts();
+  $('fee-evidence').innerHTML=`<p><b>Evidence in this sample (${REVIEWS.length} reviews):</b> ${f.brokerage} review(s) directly mention brokerage per order; ${f.unexplained} mention an unexplained deduction (not attributed to brokerage — cause unknown); ${f.mf} mention mutual-fund fees (exit load / expense ratio). The explainer below follows whichever fee the evidence actually supports, and says so when evidence is thin.</p>`;
+  $('table').innerHTML='<table><tr><th>Date</th><th>★</th><th>Reviewer</th><th>Excerpt</th><th>Theme</th></tr>'+REVIEWS.map(r=>`<tr><td>${r[0]}</td><td>${r[1]||'—'}</td><td>${r[2]}</td><td>${r[3]}</td><td>${classify(r)}</td></tr>`).join('')+'</table>';
+}
+function generate(){
+  const t=themes(),dates=REVIEWS.map(r=>r[0]).filter(Boolean).sort(),f=feeCounts();
+  const range=dates.length?dates[0]+' to '+dates[dates.length-1]:'uploaded sample';
+  const quotes=topQuotes().map(r=>'“'+r[3]+'”').join(' ');
+  PULSE=`Groww Weekly Product Pulse — 22 Dec 2026
+
+Scope: overall Groww investing app (Milestone 4 was mutual-fund FAQ; app-level reviews cannot be segmented to mutual funds only). Sample: ${REVIEWS.length} public Google Play reviews, ${range} (most-relevant ordering; skews critical, so read as signal, not prevalence).
+
+Top themes: ${t.slice(0,3).map(([k,v],i)=>`(${i+1}) ${k} (${v})`).join('; ')}${t[3]?`. Next: ${t[3][0]} (${t[3][1]})`:''}.
+
+Quotes: ${quotes}
+
+Key observation: beginners praise simplicity; trust drops when money, orders or support answers do not move. Fee evidence is low-volume: ${f.brokerage} direct brokerage mention(s), ${f.unexplained} unexplained deduction(s) with cause unknown, ${f.mf} mutual-fund fee mention(s).
+
+Actions: 1) Show estimated brokerage plus taxes before order confirmation, buy/sell separately. 2) Add a money-movement tracker with owner, stage and ETA. 3) Give support tickets continuity: one owner, visible next step, proactive update.`;
+  if(f.mf>f.brokerage){
+    FEE_ISSUE='Mutual-fund fee confusion (exit load / expense ratio) in reviews';
+    SOURCES=['https://groww.in/p/exit-load-in-mutual-funds','https://groww.in/pricing'];
+    FEE=`# Fee Explainer — Mutual fund exit load and expense ratio
+
+Derived from ${f.mf} review(s) mentioning mutual-fund fees in this sample.
+
+- Exit load is set by the scheme/AMC in its scheme documents, not by Groww as a platform.
+- It typically applies only if you redeem or switch out within a stated period from allotment.
+- Expense ratio is the fund's annual charge, already reflected in NAV; direct and regular plans differ.
+- Stamp duty of 0.005% applies on mutual-fund purchases.
+- To verify a deduction, check the scheme's exit-load terms and your capital-gains statement.
+- If a line still does not reconcile, raise a ticket quoting that exact line.
+
+Official sources:
+${SOURCES.join('\n')}
+
+Last checked: 22 Dec 2026`;
+  }else if(f.brokerage>0){
+    FEE_ISSUE='Brokerage charged per executed order (buy and sell separately); separate unexplained-deduction reports have unknown cause and are not attributed to brokerage';
+    SOURCES=['https://groww.in/help/stocks/searchable/how-much-is-the-brokerage','https://groww.in/pricing'];
+    FEE=`# Fee Explainer — Brokerage is charged per executed order
+
+Derived from review evidence: ${f.brokerage} review(s) directly questioned brokerage on every order. Separately, ${f.unexplained} review(s) reported an unexplained deduction; its cause is not established, so it is not attributed to brokerage here.
+
+- Stock brokerage on Groww is ₹20 or 0.1% of trade value per executed order, whichever is lower; if that is below ₹5, the minimum is the lower of ₹5 or 2.5% of trade value.
+- A buy and a sell are separate executed orders, so an intraday round trip can attract brokerage twice; splitting into more orders can increase total brokerage.
+- F&O brokerage is ₹20 per executed order.
+- Brokerage is not the full cost: GST, securities transaction tax, exchange/SEBI charges, stamp duty and, on delivery sells, DP charges may also apply depending on the trade.
+- Direct mutual fund investing is a different product line: no stock/F&O brokerage applies, and any exit load is scheme/AMC-set in scheme documents.
+- To verify a deduction, match each contract-note line to the order, then check the pricing/brokerage calculator; if a line still does not reconcile, raise a ticket quoting that exact line.
+
+Official sources:
+${SOURCES.join('\n')}
+
+Last checked: 22 Dec 2026`;
+  }else{
+    FEE_ISSUE='No clear fee confusion in this sample — insufficient evidence to explain a specific fee';
+    SOURCES=['https://groww.in/pricing','https://groww.in/help/stocks/searchable/how-much-is-the-brokerage'];
+    FEE=`# Fee Explainer — No specific fee confusion found in this sample
+
+This sample contains no direct brokerage or mutual-fund fee mentions, so no specific fee is explained rather than inventing one.
+
+- Check the official pricing page for current charges before trading.
+- Match any deduction to its contract-note line and order.
+- Mutual-fund exit loads are scheme/AMC-set; check scheme documents.
+- If a line does not reconcile, raise a ticket quoting that exact line.
+
+Official sources:
+${SOURCES.join('\n')}
+
+Last checked: 22 Dec 2026`;
+  }
+  return{PULSE,FEE};
+}
+render();
+$('csv').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{
+  REVIEWS=parseCSV(t);render();
+  $('out').style.display='none';$('mcp').style.display='none';$('approve').checked=false;$('approve').disabled=true;$('run').disabled=true;$('run').textContent='Approve & run MCP actions';
+  alert('Loaded '+REVIEWS.length+' reviews. Themes, quotes, fee evidence, pulse and explainer now regenerate from this CSV.');
+})};
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click()}
+const NL2=String.fromCharCode(10);
+$('dlcsv').onclick=()=>dl('reviews.csv',['date,stars,reviewer,review_excerpt,primary_theme,fee_signal,source',...REVIEWS.map(r=>[...r,'https://play.google.com/store/apps/details?id=com.nextbillion.groww'].map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(','))].join(NL2));
+$('gen').onclick=()=>{generate();$('out').style.display='block';$('pulse').textContent=PULSE;$('fee').textContent=FEE;$('approve').disabled=false};
+$('approve').onchange=e=>$('run').disabled=!e.target.checked;
+$('run').onclick=()=>{
+  if(!PULSE)generate();
+  const entry={date:'2026-12-22',scope:'Overall Groww investing app (widened from Milestone 4 mutual-fund FAQ; app-level reviews)',top_themes:themes().slice(0,3).map(([k,v])=>k+' ('+v+')'),weekly_pulse:PULSE,identified_fee_issue:FEE_ISSUE,explanation_bullets:FEE.split('\n').filter(l=>l.startsWith('- ')).map(l=>l.slice(2)),source_links:SOURCES};
+  $('mcp').style.display='block';
+  $('notes').textContent=JSON.stringify(entry,null,2);
+  const NL=String.fromCharCode(10);
+  $('email').textContent=['Subject: Weekly Product Pulse + Customer Clarification — Groww, 22 Dec 2026','Status: DRAFT ONLY — do not auto-send','',PULSE,'---','Reusable support snippet','',FEE.split(NL).filter(x=>x.startsWith('- ')).join(NL),'','Official sources:',SOURCES.join(NL),'Last checked: 22 Dec 2026'].join(NL);
+  $('run').disabled=true;$('run').textContent='MCP actions completed ✓ (simulated in-browser; exports below are real)';
+  window._entry=entry;
+};
+$('dlpulse').onclick=()=>dl('weekly-product-pulse.md','# '+PULSE);
+$('dlfee').onclick=()=>dl('fee-explainer.md',FEE);
+$('dlnotes').onclick=()=>dl('notes-doc-entry.json',JSON.stringify(window._entry,null,2));
+$('dlemail').onclick=()=>dl('email-draft.txt',$('email').textContent);
+$('copynotes').onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($('notes').textContent).then(()=>alert('Notes/Doc entry copied — paste it into Notion/Docs to append.'));
+$('openmail').onclick=()=>{const body=encodeURIComponent($('email').textContent.slice(0,6000));location.href='mailto:?subject='+encodeURIComponent('Weekly Product Pulse + Customer Clarification — Groww, 22 Dec 2026')+'&body='+body};
+</script></body></html>
